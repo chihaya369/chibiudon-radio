@@ -28,4 +28,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public/
+          name: radio-${{ github.run_attempt }}
+      - run: sleep 15
       - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: radio-${{ github.run_attempt }}
