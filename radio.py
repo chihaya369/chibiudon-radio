@@ -256,6 +256,17 @@ def save(out,d):
     if len(b)>24000:raise ValueError("size limit")
     path=out/(d["kind"]+".json");tmp=path.with_suffix(".tmp");tmp.write_bytes(b);tmp.replace(path)
     print(path,len(d["rows"]),len(b),flush=True)
+def save_bundle(out):
+    feeds = {k: (out / (k + ".json")).read_text(encoding="utf-8") for k in KINDS}
+    payload = json.dumps(feeds, ensure_ascii=False, separators=(",", ":")).encode()
+    if len(payload) > 180000:
+        print("Skipping oversized bundle", flush=True)
+        return
+    tmp = out / "all.tmp"
+    tmp.write_bytes(payload)
+    tmp.replace(out / "all.json")
+    print("radio/all.json", len(payload), flush=True)
+
 def publish(folder=Path("public")):
     now=datetime.now(JST)
     out=folder/"radio";out.mkdir(exist_ok=True,parents=True)
@@ -296,6 +307,7 @@ def publish(folder=Path("public")):
         d=results.get(k)
         if not d:d=pack(k,now,0,"unavailable",[])
         save(out,d)
+    save_bundle(out)
 if __name__=="__main__":publish()
 
 
